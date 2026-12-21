@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import PortfolioButton from '../components/PortfolioButton';
 import TechniqueBoard, { TechniqueMiniGrid, level0Frames } from '../components/TechniqueBoard';
 import TECHNIQUE_DESCRIPTIONS, { TECHNIQUE_LEVELS } from '../data/techniqueDescriptions';
@@ -16,6 +16,7 @@ const toggleName = (names, name, isOpen) => {
 
 const TechniquesPage = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [openState, setOpenState] = useState(() => readOpenState());
   const openStateRef = useRef(openState);
 
@@ -63,15 +64,29 @@ const TechniquesPage = () => {
     navigate('/', {
       state: {
         grid,
-        startingNumbers,
-        fromTechniques: true
+        startingNumbers
       }
     });
+  };
+
+  const handleBack = () => {
+    const returnTo = location.state?.returnTo || '/';
+    const returnState = location.state?.returnState;
+    navigate(returnTo, returnState ? { state: returnState } : undefined);
   };
 
   return (
     <div className="techniques-page">
       <PortfolioButton />
+      <div className="techniques-page-nav">
+        <button
+          type="button"
+          className="portfolio-button techniques-back-button"
+          onClick={handleBack}
+        >
+          ← Back
+        </button>
+      </div>
       <h1>Solving Techniques</h1>
       <p className="techniques-intro">
         These are the methods the Sudoku Solver uses, grouped the same way as the results screen.
@@ -138,7 +153,7 @@ const TechniquesPage = () => {
                             >
                               <TechniqueMiniGrid puzzle={exampleLesson.puzzle} />
                               <span className="technique-example-label">
-                                {exampleLesson.variant ? `${exampleLesson.variant} · ` : ''}
+                                {exampleLesson.title || exampleLesson.variant ? `${exampleLesson.title || exampleLesson.variant} · ` : ''}
                                 {exampleLesson.difficulty} · Open in the solver
                               </span>
                             </button>

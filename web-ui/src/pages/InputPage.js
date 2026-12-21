@@ -78,7 +78,6 @@ const InputPage = () => {
 
   const [solutionString, setSolutionString] = useState('');
   const [puzzleStringError, setPuzzleStringError] = useState('');
-  const [fromTechniques] = useState(() => Boolean(location.state?.fromTechniques));
 
   // Store the original puzzle string
   const [originalPuzzleString, setOriginalPuzzleString] = useState(() => {
@@ -273,12 +272,20 @@ const InputPage = () => {
     }
   };
 
-  const handleViewTechniques = () => {
-    navigate('/techniques');
-  };
+  const solveScreenState = () => ({
+    grid,
+    startingNumbers,
+    isSolved,
+    solutionData
+  });
 
-  const handleBackToTechniques = () => {
-    navigate('/techniques', { state: { restoreOpen: true } });
+  const handleViewTechniques = () => {
+    navigate('/techniques', {
+      state: {
+        returnTo: '/',
+        returnState: solveScreenState()
+      }
+    });
   };
 
   // Convert grid to string
@@ -370,15 +377,6 @@ const InputPage = () => {
     <div className="input-page">
       <PortfolioButton />
       <div className="techniques-nav">
-        {fromTechniques && (
-          <button
-            type="button"
-            className="control-button techniques-nav-button"
-            onClick={handleBackToTechniques}
-          >
-            ← Back to techniques
-          </button>
-        )}
         <button
           type="button"
           className="control-button techniques-nav-button"

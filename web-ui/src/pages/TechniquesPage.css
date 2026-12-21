@@ -7,6 +7,21 @@
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
+.techniques-page .portfolio-button {
+  font-family: "Times New Roman", Times, serif;
+}
+
+.techniques-page-nav {
+  position: fixed;
+  top: 72px;
+  left: 20px;
+  z-index: 1000;
+}
+
+.techniques-back-button {
+  font-family: inherit;
+}
+
 .techniques-page h1 {
   margin: 0 0 12px;
   text-align: center;

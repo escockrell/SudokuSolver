@@ -212,5 +212,6 @@ h1 {
 
 .techniques-nav-button {
   text-align: left;
+  font-family: inherit;
 }
  
