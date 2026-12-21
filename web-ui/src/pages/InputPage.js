@@ -78,6 +78,7 @@ const InputPage = () => {
 
   const [solutionString, setSolutionString] = useState('');
   const [puzzleStringError, setPuzzleStringError] = useState('');
+  const [fromTechniques] = useState(() => Boolean(location.state?.fromTechniques));
 
   // Store the original puzzle string
   const [originalPuzzleString, setOriginalPuzzleString] = useState(() => {
@@ -272,6 +273,14 @@ const InputPage = () => {
     }
   };
 
+  const handleViewTechniques = () => {
+    navigate('/techniques');
+  };
+
+  const handleBackToTechniques = () => {
+    navigate('/techniques', { state: { restoreOpen: true } });
+  };
+
   // Convert grid to string
   const gridToString = (grid) => {
     return grid.map(row => row.map(cell => cell === '' ? '0' : cell).join('')).join('');
@@ -360,6 +369,24 @@ const InputPage = () => {
   return (
     <div className="input-page">
       <PortfolioButton />
+      <div className="techniques-nav">
+        {fromTechniques && (
+          <button
+            type="button"
+            className="control-button techniques-nav-button"
+            onClick={handleBackToTechniques}
+          >
+            ← Back to techniques
+          </button>
+        )}
+        <button
+          type="button"
+          className="control-button techniques-nav-button"
+          onClick={handleViewTechniques}
+        >
+          Solving Techniques
+        </button>
+      </div>
       <h1>Sudoku Solver</h1>
       {error && <div className="error-message">{error}</div>}
       <div className={`content ${isLoading ? 'disabled' : ''}`}>
