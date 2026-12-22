@@ -280,10 +280,12 @@ const InputPage = () => {
   });
 
   const handleViewTechniques = () => {
+    const returnState = solveScreenState();
+    navigate('.', { replace: true, state: returnState });
     navigate('/techniques', {
       state: {
         returnTo: '/',
-        returnState: solveScreenState()
+        returnState
       }
     });
   };

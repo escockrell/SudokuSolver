@@ -22,10 +22,14 @@ export const readOpenState = () => {
 };
 
 export const writeOpenState = (openState) => {
-  sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
-    levels: openState.levels || [],
-    techniques: openState.techniques || []
-  }));
+  try {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
+      levels: openState.levels || [],
+      techniques: openState.techniques || []
+    }));
+  } catch (error) {
+    // Storage can be blocked or full. The page should still open the example.
+  }
 };
 
 export const puzzleToGrid = (puzzle) => {

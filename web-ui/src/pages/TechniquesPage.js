@@ -70,9 +70,11 @@ const TechniquesPage = () => {
   };
 
   const handleBack = () => {
-    const returnTo = location.state?.returnTo || '/';
-    const returnState = location.state?.returnState;
-    navigate(returnTo, returnState ? { state: returnState } : undefined);
+    if (location.state?.returnTo) {
+      navigate(-1);
+      return;
+    }
+    navigate('/');
   };
 
   return (
