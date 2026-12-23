@@ -272,6 +272,24 @@ const InputPage = () => {
     }
   };
 
+  const solveScreenState = () => ({
+    grid,
+    startingNumbers,
+    isSolved,
+    solutionData
+  });
+
+  const handleViewTechniques = () => {
+    const returnState = solveScreenState();
+    navigate('.', { replace: true, state: returnState });
+    navigate('/techniques', {
+      state: {
+        returnTo: '/',
+        returnState
+      }
+    });
+  };
+
   // Convert grid to string
   const gridToString = (grid) => {
     return grid.map(row => row.map(cell => cell === '' ? '0' : cell).join('')).join('');
@@ -360,6 +378,15 @@ const InputPage = () => {
   return (
     <div className="input-page">
       <PortfolioButton />
+      <div className="techniques-nav">
+        <button
+          type="button"
+          className="control-button techniques-nav-button"
+          onClick={handleViewTechniques}
+        >
+          Solving Techniques
+        </button>
+      </div>
       <h1>Sudoku Solver</h1>
       {error && <div className="error-message">{error}</div>}
       <div className={`content ${isLoading ? 'disabled' : ''}`}>

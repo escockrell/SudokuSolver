@@ -198,4 +198,20 @@ h1 {
   color: #e74c3c;
   width: 100%;
   text-align: center;
-} 
+}
+
+.techniques-nav {
+  position: fixed;
+  top: 72px;
+  left: 20px;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.techniques-nav-button {
+  text-align: left;
+  font-family: inherit;
+}
+ 
