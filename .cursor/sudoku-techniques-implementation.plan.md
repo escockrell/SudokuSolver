@@ -44,7 +44,7 @@ Ethan approved this plan on 2026-12-20 and asked to start implementing. Leave th
 ## Current progress
 
 - Implementation finished on 2026-12-20.
-- Branch `cursor/techniques-page` is checked out from `create-website-client-side-solve` in `C:\Users\ecock\source\repos\SudokuSolver`. Commit `c7b9c1f` (`Add a solving techniques page with example puzzles`) is pushed to `origin/cursor/techniques-page`. No pull request was opened.
+- Branch `cursor/techniques-page` is checked out from `create-website-client-side-solve` in `the SudokuSolver repo`. Commit `c7b9c1f` (`Add a solving techniques page with example puzzles`) is pushed to `origin/cursor/techniques-page`. No pull request was opened.
 - The React app now has `#/techniques`, lesson data copied from the mockup, candidate boards, example-puzzle handoff to the solve screen, and restore of the open level and technique when returning from an example.
 - Checked locally with `npm start` in `web-ui` and headless Chrome: every level and technique opened, boards and highlights rendered, Rectangle showed both cases, every example filled the solve screen, Solve finished the One in a Row and Brute Force examples, and Back to techniques restored Level 0 and One in a Row.
 - Still later: copy the production build into the live website. That step has not started. Do not run `npm run build` or copy files into `escockrell.github.io/sudoku-solver` until Ethan asks.
@@ -65,19 +65,19 @@ Ethan approved this plan on 2026-12-20 and asked to start implementing. Leave th
 4. Ethan later asked to commit and push so the work can be pulled on another machine. Commit `c7b9c1f` is on `origin/cursor/techniques-page`. Do not open a pull request unless Ethan asks.
 5. Stop after the React app works locally. Do not produce the production build in this step.
 
-The approved lessons are in [techniques-mockup.html](C:\Users\ecock\source\repos\escockrell.github.io\sudoku-solver\techniques-mockup.html). Progress notes are in [TECHNIQUES-PAGE-PLAN.md](C:\Users\ecock\source\repos\escockrell.github.io\sudoku-solver\TECHNIQUES-PAGE-PLAN.md). The React source is [SudokuSolver/web-ui](C:\Users\ecock\source\repos\SudokuSolver\web-ui). The live site serves the production build from [sudoku-solver](C:\Users\ecock\source\repos\escockrell.github.io\sudoku-solver): `index.html` plus hashed files under `static/`.
+The approved lessons are in [techniques-mockup.html](techniques-mockup.html). Progress notes are in [TECHNIQUES-PAGE-PLAN.md](TECHNIQUES-PAGE-PLAN.md). The React source is [SudokuSolver/web-ui](web-ui). The live site serves the production build from [sudoku-solver](the website sudoku-solver folder): `index.html` plus hashed files under `static/`.
 
 This step changes only the SudokuSolver repo. Copying a production build into the website repo is a later step.
 
 ## Current React app
 
-[App.js](C:\Users\ecock\source\repos\SudokuSolver\web-ui\src\App.js) uses `HashRouter` and three routes:
+[App.js](web-ui/src\App.js) uses `HashRouter` and three routes:
 
-- `/` renders [InputPage.js](C:\Users\ecock\source\repos\SudokuSolver\web-ui\src\pages\InputPage.js), the solve screen
+- `/` renders [InputPage.js](web-ui/src\pages\InputPage.js), the solve screen
 - `/results` renders the results breakdown
 - `/changes` renders the Change Walkthrough
 
-[package.json](C:\Users\ecock\source\repos\SudokuSolver\web-ui\package.json) sets `"homepage": "/sudoku-solver"`, so a new hash route becomes `/sudoku-solver/#/techniques` on the live site.
+[package.json](web-ui/package.json) sets `"homepage": "/sudoku-solver"`, so a new hash route becomes `/sudoku-solver/#/techniques` on the live site.
 
 The solve screen restores a puzzle only from in-memory navigation state, and only when the page first mounts:
 
@@ -87,9 +87,9 @@ The solve screen restores a puzzle only from in-memory navigation state, and onl
 - The Starting Puzzle String is built from that grid
 - There is no puzzle query string
 
-[ResultsPage.js](C:\Users\ecock\source\repos\SudokuSolver\web-ui\src\pages\ResultsPage.js) already returns to `/` with that state. The techniques page should use the same handoff. Navigating from `#/techniques` to `#/` remounts the solve screen, so the initial state load is enough.
+[ResultsPage.js](web-ui/src\pages\ResultsPage.js) already returns to `/` with that state. The techniques page should use the same handoff. Navigating from `#/techniques` to `#/` remounts the solve screen, so the initial state load is enough.
 
-[ChangesCell.js](C:\Users\ecock\source\repos\SudokuSolver\web-ui\src\components\ChangesCell.js) draws a 40×40 walkthrough cell: a large digit when filled, or candidates 1–9 with impossible digits hidden and selected digits highlighted yellow. It does not draw the blue unit outline or the yellow T-cell used in the mockup. Leave that component as the walkthrough uses it.
+[ChangesCell.js](web-ui/src\components\ChangesCell.js) draws a 40×40 walkthrough cell: a large digit when filled, or candidates 1–9 with impossible digits hidden and selected digits highlighted yellow. It does not draw the blue unit outline or the yellow T-cell used in the mockup. Leave that component as the walkthrough uses it.
 
 The SudokuSolver repo is currently on `create-website-client-side-solve`, tracking `origin/create-website-client-side-solve`, with a clean working tree. `main` also exists. The live site is the client-side solver, so the new branch should start from `create-website-client-side-solve` unless Ethan chooses otherwise.
 
@@ -114,7 +114,7 @@ The page follows the mockup:
 - An open technique shows the description, the chronological boards, and the example puzzle buttons
 - Level 0 boards are the before-and-after pair
 - Later techniques use the stored frames, including both Rectangle examples and all three Guess and Check cases
-- Look follows the solver: purple-to-red background, white titles, glass buttons, and the Change Walkthrough grid from [ChangesPage.css](C:\Users\ecock\source\repos\SudokuSolver\web-ui\src\pages\ChangesPage.css) and [ChangesCell.css](C:\Users\ecock\source\repos\SudokuSolver\web-ui\src\components\ChangesCell.css)
+- Look follows the solver: purple-to-red background, white titles, glass buttons, and the Change Walkthrough grid from [ChangesPage.css](web-ui/src\pages\ChangesPage.css) and [ChangesCell.css](web-ui/src\components\ChangesCell.css)
 
 `TechniqueBoard` draws one frame from the lesson data: givens in bold, every remaining candidate, yellow candidate marks, blue outlines for the row, column, box, or cell in that step, and yellow T-cells for Rectangle.
 
@@ -161,7 +161,7 @@ The mockup file and the website repo stay as they are during this step.
 
 ## New branch
 
-In `C:\Users\ecock\source\repos\SudokuSolver`, create and check out `cursor/techniques-page` from `create-website-client-side-solve`.
+In `the SudokuSolver repo`, create and check out `cursor/techniques-page` from `create-website-client-side-solve`.
 
 Leave the working tree uncommitted unless Ethan asks for a commit. Do not open a pull request in this step.
 

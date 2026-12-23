@@ -2,13 +2,13 @@
 
 Read this file at the start of every session. Update the progress section before you stop. Do not rebuild finished work.
 
-This is a preview only. Do not change the React app in `C:\Users\ecock\source\repos\SudokuSolver\web-ui`, and do not change the live solver page, until a later session is explicitly asked to.
+This is a preview only. Do not change the React app in `web-ui`, and do not change the live solver page, until a later session is explicitly asked to.
 
 ## What we are building
 
 One self-contained file: [techniques-mockup.html](techniques-mockup.html), next to this plan.
 
-The page teaches the solver’s techniques, then lets a visitor open an example in a solve screen with that puzzle already filled in. The solve screen is inside the same HTML file. The built app cannot receive a puzzle from the URL; [InputPage.js](C:\Users\ecock\source\repos\SudokuSolver\web-ui\src\pages\InputPage.js) only restores a grid from in-memory navigation state.
+The page teaches the solver’s techniques, then lets a visitor open an example in a solve screen with that puzzle already filled in. The solve screen is inside the same HTML file. The built app cannot receive a puzzle from the URL; [InputPage.js](web-ui/src\pages\InputPage.js) only restores a grid from in-memory navigation state.
 
 Look and feel follow the solver: purple-to-red gradient, white titles, glass buttons.
 
@@ -22,7 +22,7 @@ flowchart LR
 
 ## Page structure
 
-Techniques are grouped into Level 0 through Level 4, matching [ResultsPage.js](C:\Users\ecock\source\repos\SudokuSolver\web-ui\src\pages\ResultsPage.js).
+Techniques are grouped into Level 0 through Level 4, matching [ResultsPage.js](web-ui/src\pages\ResultsPage.js).
 
 Both the level and the technique start collapsed. Opening a level shows that level’s technique names. Opening a technique shows the lesson.
 
@@ -38,7 +38,7 @@ Levels that are not built yet still appear as collapsed headings with the techni
 
 An expanded technique contains, in this order:
 
-1. A short description of the technique, written from how [Solver_v2.js](C:\Users\ecock\source\repos\SudokuSolver\web-ui\src\components\Solver_v2.js) actually uses it.
+1. A short description of the technique, written from how [Solver_v2.js](web-ui/src\components\Solver_v2.js) actually uses it.
 2. One or more boards in chronological order. Simple techniques get the before-and-after pair below. A technique with several logical beats gets one board per beat, each with a caption that states what that step shows.
 3. The example puzzle or puzzles. Clicking one opens the solve screen with that starting puzzle in the grid and in the 81-digit string. Reset clears the grid. Solve is visible and does not run the solver.
 
@@ -46,7 +46,7 @@ An expanded technique contains, in this order:
 
 These are drawn boards, not image files. None of the technique screenshots exist in the site or in the automation folder. Each board must look like the Change Walkthrough grid:
 
-- Source of the layout: [ChangesCell.js](C:\Users\ecock\source\repos\SudokuSolver\web-ui\src\components\ChangesCell.js), [ChangesCell.css](C:\Users\ecock\source\repos\SudokuSolver\web-ui\src\components\ChangesCell.css), and the `.changes-grid` rules in [ChangesPage.css](C:\Users\ecock\source\repos\SudokuSolver\web-ui\src\pages\ChangesPage.css).
+- Source of the layout: [ChangesCell.js](web-ui/src\components\ChangesCell.js), [ChangesCell.css](web-ui/src\components\ChangesCell.css), and the `.changes-grid` rules in [ChangesPage.css](web-ui/src\pages\ChangesPage.css).
 - A filled cell shows one large digit. A given is bold `#2c3e50`. An empty cell shows candidates 1–9 in a 3×3 grid, 10px, color `#666`. Candidates that are not possible use `visibility: hidden` so the slots stay aligned.
 - Cells are 40×40, white, 1px `#ccc` borders, with a 2px black border around the grid and on every third row and column.
 - The walkthrough’s own highlight is yellow `#fff7b2`: the whole cell (`.changes-cell.highlighted`) or one candidate (`.possible-number.highlighted`, bold).
@@ -79,7 +79,7 @@ Prefer a puzzle whose first use of that technique happens early, so the board is
 
 ## Example puzzle files
 
-Read only the smaller workbooks in `C:\Users\ecock\OneDrive\Desktop\C# Programs\SudokuSolverAutomation`:
+Read only the smaller workbooks in `the SudokuSolverAutomation folder`:
 
 - `sudoku_intermediate.xlsx` (about 15 MB)
 - `sudoku_hard.xlsx` (about 11 MB)
