@@ -11,66 +11,72 @@ const SudokuCell = forwardRef(({
   onNavigate 
 }, ref) => {
   const handleKeyDown = (e) => {
-    if (isReadOnly) return; // Prevent navigation if read-only
+    if (isReadOnly) return;
 
-    e.preventDefault(); // Prevent default for all keys
-
-    // Navigation keys
-    switch(e.key) {
+    switch (e.key) {
       case 'ArrowUp':
       case 'w':
       case 'W':
+        e.preventDefault();
         onNavigate(row - 1, col);
         break;
       case 'ArrowDown':
       case 's':
       case 'S':
+        e.preventDefault();
         onNavigate(row + 1, col);
         break;
       case 'ArrowLeft':
       case 'a':
       case 'A':
+        e.preventDefault();
         onNavigate(row, col - 1);
         break;
       case 'ArrowRight':
       case 'd':
       case 'D':
+        e.preventDefault();
         onNavigate(row, col + 1);
         break;
       case 'Backspace':
       case 'Delete':
+        e.preventDefault();
         onChange('');
         break;
       default:
-        // If key is a number 1-9, immediately set it
-        if (/^[1-9]$/.test(e.key)) {
-          onChange(e.key);
-        }
         break;
     }
   };
 
   const handleChange = (e) => {
-    if (isReadOnly) return; // Prevent changes if read-only
-    
-    const value = e.target.value;
-    if (value === '' || (value.length === 1 && /[1-9]/.test(value))) {
-      onChange(value);
-    }
+    if (isReadOnly) return;
+
+    const digits = e.target.value.replace(/[^1-9]/g, '');
+    onChange(digits.slice(-1));
+  };
+
+  const handleFocus = (e) => {
+    e.target.select();
   };
 
   return (
     <input
       ref={ref}
       type="text"
+      inputMode="numeric"
+      pattern="[1-9]*"
+      autoComplete="off"
+      enterKeyHint="done"
       className={`sudoku-cell ${isStartingNumber ? 'starting-number' : ''} ${isReadOnly ? 'read-only' : ''}`}
       value={value}
       onChange={handleChange}
       onKeyDown={handleKeyDown}
-      maxLength="1"
+      onFocus={handleFocus}
+      maxLength={2}
       readOnly={isReadOnly}
+      aria-label={`Row ${row + 1}, column ${col + 1}`}
     />
   );
 });
 
-export default SudokuCell; 
+export default SudokuCell;

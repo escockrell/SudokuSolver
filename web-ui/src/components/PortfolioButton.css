@@ -1,17 +1,11 @@
-.portfolio-nav {
-  position: fixed;
-  top: 20px;
-  left: 20px;
-  z-index: 1000;
-}
-
 .portfolio-button {
   text-decoration: none;
-  display: inline-block;
-  padding: 10px 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 16px;
   font-size: 16px;
-  border: none;
-  border-radius: 5px;
+  border-radius: 8px;
   cursor: pointer;
   transition: all 0.2s ease;
   background-color: rgba(248, 249, 250, 0.1);
@@ -19,6 +13,7 @@
   border: 1px solid rgba(222, 226, 230, 0.2);
   -webkit-backdrop-filter: blur(5px);
   backdrop-filter: blur(5px);
+  font-weight: 700;
 }
 
 .portfolio-button:hover {
@@ -28,4 +23,4 @@
 
 .portfolio-button:active {
   transform: translateY(1px);
-} 
+}

@@ -79,11 +79,11 @@ const TechniquesPage = () => {
 
   return (
     <div className="techniques-page">
-      <PortfolioButton />
-      <div className="techniques-page-nav">
+      <div className="solver-bar">
+        <PortfolioButton />
         <button
           type="button"
-          className="portfolio-button techniques-back-button"
+          className="control-button techniques-back-button"
           onClick={handleBack}
         >
           ← Back

@@ -3,15 +3,13 @@ import './PortfolioButton.css';
 
 const PortfolioButton = () => {
   return (
-    <div className="portfolio-nav">
-      <a 
-        href="/"
-        className="control-button portfolio-button"
-      >
-        ← Back to Ethan's Portfolio
-      </a>
-    </div>
+    <a 
+      href="/"
+      className="control-button portfolio-button"
+    >
+      ← Portfolio
+    </a>
   );
 };
 
-export default PortfolioButton; 
+export default PortfolioButton;

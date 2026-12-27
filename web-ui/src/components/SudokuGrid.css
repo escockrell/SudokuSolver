@@ -1,5 +1,5 @@
 .sudoku-grid {
-  display: inline-block;
+  display: block;
   border: 2px solid #000;
   padding: 2px;
 }
@@ -26,12 +26,12 @@
 
 .grid-cell.read-only {
   background-color: #f0f0f0;
-  color: #2ecc71; /* Green color for solved numbers */
+  color: #2ecc71;
   cursor: not-allowed;
 }
 
 .grid-cell.read-only.starting-number {
   background-color: #e8e8e8;
-  color: #333; /* Keep original numbers in dark color */
+  color: #333;
   font-weight: bold;
-} 
+}

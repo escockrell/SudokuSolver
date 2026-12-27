@@ -38,8 +38,8 @@ const ResultsPage = () => {
 
   return (
     <div className="results-page">
-      <div className="back-buttons">
-        <BackButton onClick={handleBack} text="Back to Home Page" />
+      <div className="solver-bar">
+        <BackButton onClick={handleBack} text="Back to solver" />
       </div>
       <h1>Solving Results</h1>
       

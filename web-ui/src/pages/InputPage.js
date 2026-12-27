@@ -20,11 +20,11 @@ const MetricsDisplay = ({ difficulty, solveTime, solved }) => (
     {solved ? (
       <>
         <div className="metric">
-          <span className="metric-label">Difficulty:</span>
+          <span className="metric-label">Difficulty</span>
           <span className="metric-value">{difficulty}</span>
         </div>
         <div className="metric">
-          <span className="metric-label">Solve Time:</span>
+          <span className="metric-label">Solve Time</span>
           <span className="metric-value">{solveTime ? `${solveTime.toFixed(2)} ms` : '-'}</span>
         </div>
       </>
@@ -338,7 +338,7 @@ const InputPage = () => {
   }, [grid, isSolved]);  // Remove originalPuzzleString from dependencies
 
   const handleStringChange = (e) => {
-    const value = e.target.value;
+    const value = e.target.value.replace(/\s+/g, '');
     setPuzzleStringError('');
     
     // Only allow digits 0-9
@@ -375,16 +375,33 @@ const InputPage = () => {
     }
   }, [isSolved, solutionData]);
 
+  const preventStringNewline = (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+    }
+  };
+
+  const handleStringPaste = (e) => {
+    e.preventDefault();
+    handleStringChange({
+      target: { value: e.clipboardData.getData('text') }
+    });
+  };
+
+  const handleStringFocus = (e) => {
+    e.target.select();
+  };
+
   return (
     <div className="input-page">
-      <PortfolioButton />
-      <div className="techniques-nav">
+      <div className="solver-bar">
+        <PortfolioButton />
         <button
           type="button"
           className="control-button techniques-nav-button"
           onClick={handleViewTechniques}
         >
-          Solving Techniques
+          Techniques
         </button>
       </div>
       <h1>Sudoku Solver</h1>
@@ -403,56 +420,6 @@ const InputPage = () => {
           startingNumbers={startingNumbers}
           isReadOnly={isSolved || isLoading}
         />
-        <div className="string-inputs-container">
-          <div className="string-input-group">
-            <div className="string-input-label">Starting Puzzle String</div>
-            <div className="string-input-wrapper">
-              <input
-                type="text"
-                value={originalPuzzleString}
-                onChange={handleStringChange}
-                className="puzzle-string-input"
-                placeholder="Enter 81 digits (0-9)"
-                title="Use this value to enter puzzles faster"
-                maxLength={81}
-                readOnly={isSolved}
-                disabled={isLoading}
-              />
-              <button
-                className="copy-button"
-                onClick={() => copyToClipboard(originalPuzzleString)}
-                title="Copy to clipboard"
-              >
-                Copy
-              </button>
-            </div>
-            {puzzleStringError && (
-              <div className="string-input-error">{puzzleStringError}</div>
-            )}
-          </div>
-          
-          {isSolved && (
-            <div className="string-input-group">
-              <div className="string-input-label">Solved Puzzle String</div>
-              <div className="string-input-wrapper">
-                <input
-                  type="text"
-                  value={solutionString}
-                  className="puzzle-string-input"
-                  readOnly
-                  title="Use this value to capture the solution of this puzzle"
-                />
-                <button
-                  className="copy-button"
-                  onClick={() => copyToClipboard(solutionString)}
-                  title="Copy to clipboard"
-                >
-                  Copy
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
         <ControlPanel 
           onReset={handleReset}
           onSolve={handleSolve}
@@ -461,6 +428,63 @@ const InputPage = () => {
           isSolved={isSolved}
           disabled={isLoading}
         />
+        {!isLoading && (
+          <div className="string-inputs-container">
+            <div className="string-input-group">
+              <div className="string-input-label">Starting Puzzle String</div>
+              <div className="string-input-wrapper">
+                <textarea
+                  value={originalPuzzleString}
+                  onChange={handleStringChange}
+                  onKeyDown={preventStringNewline}
+                  onPaste={handleStringPaste}
+                  onFocus={handleStringFocus}
+                  className="puzzle-string-input"
+                  placeholder="Enter 81 digits (0-9)"
+                  title="Use this value to enter puzzles faster"
+                  maxLength={81}
+                  readOnly={isSolved}
+                  disabled={isLoading}
+                  rows={3}
+                  spellCheck={false}
+                />
+                <button
+                  className="copy-button"
+                  onClick={() => copyToClipboard(originalPuzzleString)}
+                  title="Copy to clipboard"
+                >
+                  Copy
+                </button>
+              </div>
+              {puzzleStringError && (
+                <div className="string-input-error">{puzzleStringError}</div>
+              )}
+            </div>
+            
+            {isSolved && (
+              <div className="string-input-group">
+                <div className="string-input-label">Solved Puzzle String</div>
+                <div className="string-input-wrapper">
+                  <textarea
+                    value={solutionString}
+                    className="puzzle-string-input"
+                    readOnly
+                    title="Use this value to capture the solution of this puzzle"
+                    rows={3}
+                    spellCheck={false}
+                  />
+                  <button
+                    className="copy-button"
+                    onClick={() => copyToClipboard(solutionString)}
+                    title="Copy to clipboard"
+                  >
+                    Copy
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
       </div>
       {isLoading && <LoadingOverlay />}
     </div>

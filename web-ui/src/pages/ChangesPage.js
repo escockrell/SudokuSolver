@@ -608,8 +608,8 @@ const ChangesPage = () => {
 
   return (
     <div className="changes-page">
-      <div className="back-buttons">
-        <BackButton onClick={handleBack} text="Back to Home Page" />
+      <div className="solver-bar">
+        <BackButton onClick={handleBack} text="Back to solver" />
       </div>
       <h1>Change Walkthrough</h1>
       <div className="changes-grid-container">
