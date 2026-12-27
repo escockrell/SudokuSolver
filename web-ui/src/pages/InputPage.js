@@ -382,9 +382,26 @@ const InputPage = () => {
   };
 
   const handleStringPaste = (e) => {
+    if (isSolved || isLoading) {
+      return;
+    }
+
     e.preventDefault();
+    const pasted = e.clipboardData.getData('text').replace(/\s+/g, '');
+    const field = e.target;
+    const start = field.selectionStart ?? 0;
+    const end = field.selectionEnd ?? 0;
+    const current = originalPuzzleString;
+    const replacingAll = start === 0 && end === current.length;
+    const replaceEnd = start === end
+      ? Math.min(current.length, start + pasted.length)
+      : end;
+    const nextValue = (replacingAll || pasted.length === 81)
+      ? pasted
+      : `${current.slice(0, start)}${pasted}${current.slice(replaceEnd)}`;
+
     handleStringChange({
-      target: { value: e.clipboardData.getData('text') }
+      target: { value: nextValue }
     });
   };
 
@@ -428,63 +445,61 @@ const InputPage = () => {
           isSolved={isSolved}
           disabled={isLoading}
         />
-        {!isLoading && (
-          <div className="string-inputs-container">
+        <div className="string-inputs-container">
+          <div className="string-input-group">
+            <div className="string-input-label">Starting Puzzle String</div>
+            <div className="string-input-wrapper">
+              <textarea
+                value={originalPuzzleString}
+                onChange={handleStringChange}
+                onKeyDown={preventStringNewline}
+                onPaste={handleStringPaste}
+                onFocus={handleStringFocus}
+                className="puzzle-string-input"
+                placeholder="Enter 81 digits (0-9)"
+                title="Use this value to enter puzzles faster"
+                maxLength={81}
+                readOnly={isSolved}
+                disabled={isLoading}
+                rows={3}
+                spellCheck={false}
+              />
+              <button
+                className="copy-button"
+                onClick={() => copyToClipboard(originalPuzzleString)}
+                title="Copy to clipboard"
+              >
+                Copy
+              </button>
+            </div>
+            {puzzleStringError && (
+              <div className="string-input-error">{puzzleStringError}</div>
+            )}
+          </div>
+          
+          {isSolved && (
             <div className="string-input-group">
-              <div className="string-input-label">Starting Puzzle String</div>
+              <div className="string-input-label">Solved Puzzle String</div>
               <div className="string-input-wrapper">
                 <textarea
-                  value={originalPuzzleString}
-                  onChange={handleStringChange}
-                  onKeyDown={preventStringNewline}
-                  onPaste={handleStringPaste}
-                  onFocus={handleStringFocus}
+                  value={solutionString}
                   className="puzzle-string-input"
-                  placeholder="Enter 81 digits (0-9)"
-                  title="Use this value to enter puzzles faster"
-                  maxLength={81}
-                  readOnly={isSolved}
-                  disabled={isLoading}
+                  readOnly
+                  title="Use this value to capture the solution of this puzzle"
                   rows={3}
                   spellCheck={false}
                 />
                 <button
                   className="copy-button"
-                  onClick={() => copyToClipboard(originalPuzzleString)}
+                  onClick={() => copyToClipboard(solutionString)}
                   title="Copy to clipboard"
                 >
                   Copy
                 </button>
               </div>
-              {puzzleStringError && (
-                <div className="string-input-error">{puzzleStringError}</div>
-              )}
             </div>
-            
-            {isSolved && (
-              <div className="string-input-group">
-                <div className="string-input-label">Solved Puzzle String</div>
-                <div className="string-input-wrapper">
-                  <textarea
-                    value={solutionString}
-                    className="puzzle-string-input"
-                    readOnly
-                    title="Use this value to capture the solution of this puzzle"
-                    rows={3}
-                    spellCheck={false}
-                  />
-                  <button
-                    className="copy-button"
-                    onClick={() => copyToClipboard(solutionString)}
-                    title="Copy to clipboard"
-                  >
-                    Copy
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-        )}
+          )}
+        </div>
       </div>
       {isLoading && <LoadingOverlay />}
     </div>

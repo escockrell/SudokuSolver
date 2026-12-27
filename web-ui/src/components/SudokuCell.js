@@ -44,6 +44,10 @@ const SudokuCell = forwardRef(({
         onChange('');
         break;
       default:
+        if (/^[1-9]$/.test(e.key)) {
+          e.preventDefault();
+          onChange(e.key);
+        }
         break;
     }
   };
@@ -51,7 +55,24 @@ const SudokuCell = forwardRef(({
   const handleChange = (e) => {
     if (isReadOnly) return;
 
+    const typed = e.nativeEvent?.data;
+    if (typed && /^[1-9]$/.test(typed)) {
+      onChange(typed);
+      return;
+    }
+
     const digits = e.target.value.replace(/[^1-9]/g, '');
+    if (!digits) {
+      onChange('');
+      return;
+    }
+
+    if (value && digits.length > 1) {
+      const replacement = [...digits].find((digit) => digit !== value);
+      onChange(replacement || digits.slice(-1));
+      return;
+    }
+
     onChange(digits.slice(-1));
   };
 
