@@ -393,12 +393,10 @@ const InputPage = () => {
     const end = field.selectionEnd ?? 0;
     const current = originalPuzzleString;
     const replacingAll = start === 0 && end === current.length;
-    const replaceEnd = start === end
-      ? Math.min(current.length, start + pasted.length)
-      : end;
+    const span = Math.max(end - start, pasted.length);
     const nextValue = (replacingAll || pasted.length === 81)
       ? pasted
-      : `${current.slice(0, start)}${pasted}${current.slice(replaceEnd)}`;
+      : `${current.slice(0, start)}${pasted.padEnd(span, '0')}${current.slice(start + span)}`.slice(0, 81);
 
     handleStringChange({
       target: { value: nextValue }
