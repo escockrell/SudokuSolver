@@ -11,8 +11,18 @@
 .techniques-page h1 {
   margin: 0 0 12px;
   text-align: center;
-  font-weight: 600;
+  font-weight: 700;
   color: white;
+}
+
+@media (max-width: 899px) {
+  .techniques-page .portfolio-label-desktop {
+    display: none;
+  }
+
+  .techniques-page .portfolio-label-mobile {
+    display: inline;
+  }
 }
 
 .techniques-intro,
@@ -180,8 +190,9 @@ details.technique-lesson > summary {
   font-size: 0.95rem;
 }
 
-.techniques-back-button {
-  font-family: inherit;
+.techniques-page .solver-bar .portfolio-button,
+.techniques-page .solver-bar .techniques-back-button {
+  font-family: "Times New Roman", Times, serif;
 }
 
 @media (min-width: 768px) {

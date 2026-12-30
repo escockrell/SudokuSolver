@@ -8,7 +8,12 @@
   min-width: 0;
 }
 
-.input-page,
+.input-page {
+  width: min(100%, 920px);
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
 .results-page,
 .changes-page {
   width: min(100%, 480px);
@@ -49,6 +54,8 @@
   margin: 0 0 12px;
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   font-size: clamp(1.45rem, 6vw, 2rem);
+  font-weight: 700;
+  line-height: 1.2;
 }
 
 .sudoku-grid,
@@ -127,6 +134,10 @@
 @media (min-width: 768px) {
   .App {
     padding: 20px;
+  }
+
+  .changes-page {
+    width: min(100%, 1200px);
   }
 
   .sudoku-grid,

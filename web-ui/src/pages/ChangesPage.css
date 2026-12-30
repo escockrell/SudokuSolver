@@ -67,6 +67,18 @@
   width: min(100%, 405px);
 }
 
+.changes-controls button:nth-child(1) {
+  order: 3;
+}
+
+.changes-controls button:nth-child(2) {
+  order: 1;
+}
+
+.changes-controls button:nth-child(3) {
+  order: 2;
+}
+
 .changes-controls button {
   padding: 10px 8px;
   font-size: 16px;
@@ -121,6 +133,7 @@
 
 .change-description {
   font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.85rem;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   padding: 10px;
@@ -138,8 +151,72 @@
 }
 
 @media (min-width: 768px) {
-  .changes-controls,
+  .changes-page {
+    max-width: 1200px;
+    width: 100%;
+    padding: 20px;
+    gap: 20px;
+  }
+
+  .changes-page h1 {
+    margin-bottom: 30px;
+  }
+
+  .changes-page .solver-bar {
+    width: auto;
+    align-self: flex-start;
+  }
+
+  .changes-page .solver-bar .back-button {
+    flex: 0 0 auto;
+    width: auto;
+    min-height: 0;
+    padding: 10px 20px;
+  }
+
+  .changes-grid-container {
+    margin-top: 20px;
+  }
+
+  .changes-content {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 20px;
+    width: auto;
+  }
+
+  .changes-page .changes-grid {
+    width: 433px;
+    flex: 0 0 433px;
+  }
+
+  .changes-page .changes-cell {
+    flex: 1 1 0;
+  }
+
+  .changes-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 20px;
+    width: auto;
+  }
+
+  .changes-controls button:nth-child(1),
+  .changes-controls button:nth-child(2),
+  .changes-controls button:nth-child(3) {
+    order: 0;
+  }
+
+  .changes-controls button {
+    padding: 10px 20px;
+    min-height: 0;
+  }
+
   .changes-info {
-    width: min(100%, 433px);
+    width: min(100%, 720px);
+    padding: 20px;
+    margin-top: 20px;
   }
 }

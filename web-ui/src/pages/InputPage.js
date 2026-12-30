@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useLayoutEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import SudokuGrid from '../components/SudokuGrid';
 import ControlPanel from '../components/ControlPanel';
@@ -78,6 +78,13 @@ const InputPage = () => {
 
   const [solutionString, setSolutionString] = useState('');
   const [puzzleStringError, setPuzzleStringError] = useState('');
+  const [copiedField, setCopiedField] = useState(null);
+  const copyPopupTimeoutRef = useRef(null);
+  const [compactNav, setCompactNav] = useState(() => (
+    typeof window !== 'undefined' ? window.innerWidth < 1100 : true
+  ));
+  const titleRef = useRef(null);
+  const gridWrapRef = useRef(null);
 
   // Store the original puzzle string
   const [originalPuzzleString, setOriginalPuzzleString] = useState(() => {
@@ -358,13 +365,120 @@ const InputPage = () => {
     setPuzzleString(paddedValue);
   };
 
-  const copyToClipboard = (text) => {
+  const copyToClipboard = (text, field) => {
     navigator.clipboard.writeText(text).then(() => {
-      // You could add a toast notification here if desired
+      setCopiedField(field);
+      if (copyPopupTimeoutRef.current) {
+        clearTimeout(copyPopupTimeoutRef.current);
+      }
+      copyPopupTimeoutRef.current = setTimeout(() => {
+        setCopiedField(null);
+        copyPopupTimeoutRef.current = null;
+      }, 2000);
     }).catch(err => {
       console.error('Failed to copy text: ', err);
     });
   };
+
+  useEffect(() => {
+    return () => {
+      if (copyPopupTimeoutRef.current) {
+        clearTimeout(copyPopupTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    const measureDesktopButton = (text, tagName) => {
+      const probe = document.createElement(tagName);
+      probe.className = 'control-button portfolio-button';
+      probe.textContent = text;
+      probe.style.position = 'absolute';
+      probe.style.visibility = 'hidden';
+      probe.style.left = '-9999px';
+      probe.style.top = '0';
+      probe.style.padding = '10px 20px';
+      probe.style.fontSize = '16px';
+      probe.style.fontWeight = '700';
+      probe.style.whiteSpace = 'nowrap';
+      probe.style.display = 'inline-flex';
+      document.body.appendChild(probe);
+      const width = probe.getBoundingClientRect().width;
+      const height = probe.getBoundingClientRect().height;
+      document.body.removeChild(probe);
+      return { width, height };
+    };
+
+      const rectsOverlap = (a, b) => (
+        a.left < b.right + 12 && a.right > b.left - 12 && a.top < b.bottom + 12 && a.bottom > b.top - 12
+      );
+
+    const updateNavLayout = () => {
+      const title = titleRef.current;
+      const grid = gridWrapRef.current?.querySelector('.sudoku-grid');
+      if (!title || !grid) {
+        return;
+      }
+
+      const portfolio = measureDesktopButton("← Back to Ethan's Portfolio", 'a');
+      const techniques = measureDesktopButton('Solving Techniques', 'button');
+      const portfolioRect = {
+        left: 20,
+        top: 20,
+        right: 20 + portfolio.width,
+        bottom: 20 + portfolio.height
+      };
+      const techniquesRect = {
+        left: 20,
+        top: 72,
+        right: 20 + techniques.width,
+        bottom: 72 + techniques.height
+      };
+
+      const viewportWidth = window.innerWidth;
+      const titleWidth = title.getBoundingClientRect().width;
+      const desktopGridWidth = Math.min(433, Math.max(0, viewportWidth - 40));
+      const titleHeight = title.getBoundingClientRect().height;
+      const gridHeight = desktopGridWidth;
+      const desktopTitleTop = 40;
+      const desktopGridTop = desktopTitleTop + titleHeight + 12;
+      const titleRect = {
+        left: (viewportWidth - titleWidth) / 2,
+        top: desktopTitleTop,
+        right: (viewportWidth + titleWidth) / 2,
+        bottom: desktopTitleTop + titleHeight
+      };
+      const gridRect = {
+        left: (viewportWidth - desktopGridWidth) / 2,
+        top: desktopGridTop,
+        right: (viewportWidth + desktopGridWidth) / 2,
+        bottom: desktopGridTop + gridHeight
+      };
+
+      const stringWidth = Math.min(
+        Math.max(0, viewportWidth - 40),
+        document.querySelector('.string-inputs-container')?.getBoundingClientRect().width || 0
+      );
+      const desktopStringTop = desktopGridTop + gridHeight + 120;
+      const stringRect = {
+        left: (viewportWidth - stringWidth) / 2,
+        top: desktopStringTop,
+        right: (viewportWidth + stringWidth) / 2,
+        bottom: desktopStringTop + 80
+      };
+
+      const coversBody = [portfolioRect, techniquesRect].some((buttonRect) => (
+        rectsOverlap(buttonRect, titleRect) ||
+        rectsOverlap(buttonRect, gridRect) ||
+        rectsOverlap(buttonRect, stringRect)
+      ));
+      setCompactNav(coversBody);
+    };
+
+    updateNavLayout();
+    window.addEventListener('resize', updateNavLayout);
+    return () => window.removeEventListener('resize', updateNavLayout);
+  }, [isSolved]);
 
   // Update solution string when puzzle is solved
   useEffect(() => {
@@ -407,19 +521,36 @@ const InputPage = () => {
     e.target.select();
   };
 
+  const handlePasteFromClipboard = async () => {
+    if (isSolved || isLoading) {
+      return;
+    }
+
+    try {
+      const pasted = await navigator.clipboard.readText();
+      handleStringChange({
+        target: { value: pasted }
+      });
+    } catch (err) {
+      console.error('Failed to paste text: ', err);
+      setPuzzleStringError('Unable to paste from the clipboard');
+    }
+  };
+
   return (
-    <div className="input-page">
-      <div className="solver-bar">
+    <div className={`input-page${compactNav ? ' compact-nav' : ' desktop-nav'}`}>
+      <div className="solver-nav">
         <PortfolioButton />
         <button
           type="button"
           className="control-button techniques-nav-button"
           onClick={handleViewTechniques}
         >
-          Techniques
+          <span className="techniques-label-desktop">Solving Techniques</span>
+          <span className="techniques-label-mobile">Techniques</span>
         </button>
       </div>
-      <h1>Sudoku Solver</h1>
+      <h1 ref={titleRef}>Sudoku Solver</h1>
       {error && <div className="error-message">{error}</div>}
       <div className={`content ${isLoading ? 'disabled' : ''}`}>
         {isSolved && (
@@ -429,12 +560,14 @@ const InputPage = () => {
             solved={metrics.solved}
           />
         )}
-        <SudokuGrid 
-          grid={grid}
-          onCellChange={handleCellChange}
-          startingNumbers={startingNumbers}
-          isReadOnly={isSolved || isLoading}
-        />
+        <div className="solver-grid-wrap" ref={gridWrapRef}>
+          <SudokuGrid 
+            grid={grid}
+            onCellChange={handleCellChange}
+            startingNumbers={startingNumbers}
+            isReadOnly={isSolved || isLoading}
+          />
+        </div>
         <ControlPanel 
           onReset={handleReset}
           onSolve={handleSolve}
@@ -447,7 +580,8 @@ const InputPage = () => {
           <div className="string-input-group">
             <div className="string-input-label">Starting Puzzle String</div>
             <div className="string-input-wrapper">
-              <textarea
+              <input
+                type="text"
                 value={originalPuzzleString}
                 onChange={handleStringChange}
                 onKeyDown={preventStringNewline}
@@ -459,16 +593,29 @@ const InputPage = () => {
                 maxLength={81}
                 readOnly={isSolved}
                 disabled={isLoading}
-                rows={3}
                 spellCheck={false}
               />
               <button
-                className="copy-button"
-                onClick={() => copyToClipboard(originalPuzzleString)}
-                title="Copy to clipboard"
+                type="button"
+                className="copy-button paste-button"
+                onClick={handlePasteFromClipboard}
+                title="Paste a puzzle from the clipboard"
+                disabled={isSolved || isLoading}
               >
-                Copy
+                Paste
               </button>
+              <div className="copy-button-wrap">
+                <button
+                  className="copy-button"
+                  onClick={() => copyToClipboard(originalPuzzleString, 'starting')}
+                  title="Copy to clipboard"
+                >
+                  Copy
+                </button>
+                {copiedField === 'starting' && (
+                  <div className="copy-success-popup" role="status">Successfully copied</div>
+                )}
+              </div>
             </div>
             {puzzleStringError && (
               <div className="string-input-error">{puzzleStringError}</div>
@@ -479,21 +626,26 @@ const InputPage = () => {
             <div className="string-input-group">
               <div className="string-input-label">Solved Puzzle String</div>
               <div className="string-input-wrapper">
-                <textarea
+                <input
+                  type="text"
                   value={solutionString}
                   className="puzzle-string-input"
                   readOnly
                   title="Use this value to capture the solution of this puzzle"
-                  rows={3}
                   spellCheck={false}
                 />
-                <button
-                  className="copy-button"
-                  onClick={() => copyToClipboard(solutionString)}
-                  title="Copy to clipboard"
-                >
-                  Copy
-                </button>
+                <div className="copy-button-wrap">
+                  <button
+                    className="copy-button"
+                    onClick={() => copyToClipboard(solutionString, 'solved')}
+                    title="Copy to clipboard"
+                  >
+                    Copy
+                  </button>
+                  {copiedField === 'solved' && (
+                    <div className="copy-success-popup" role="status">Successfully copied</div>
+                  )}
+                </div>
               </div>
             </div>
           )}

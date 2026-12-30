@@ -7,7 +7,8 @@ const PortfolioButton = () => {
       href="/"
       className="control-button portfolio-button"
     >
-      ← Portfolio
+      <span className="portfolio-label-desktop">← Back to Ethan's Portfolio</span>
+      <span className="portfolio-label-mobile">← Portfolio</span>
     </a>
   );
 };

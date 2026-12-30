@@ -86,7 +86,7 @@ const TechniquesPage = () => {
           className="control-button techniques-back-button"
           onClick={handleBack}
         >
-          ← Back
+          ← Back to Solver
         </button>
       </div>
       <h1>Solving Techniques</h1>

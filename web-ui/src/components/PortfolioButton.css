@@ -24,3 +24,7 @@
 .portfolio-button:active {
   transform: translateY(1px);
 }
+
+.portfolio-label-mobile {
+  display: none;
+}
