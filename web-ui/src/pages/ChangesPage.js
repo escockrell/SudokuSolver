@@ -635,9 +635,9 @@ const ChangesPage = () => {
           </div>
           
           <div className="changes-controls">
-            <button onClick={handleNext}>Next</button>
             <button onClick={handlePrevious}>Previous</button>
             <button onClick={handleReset}>Reset</button>
+            <button onClick={handleNext}>Next</button>
           </div>
         </div>
       </div>

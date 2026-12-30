@@ -2,11 +2,8 @@ import { useLayoutEffect, useState } from 'react';
 
 const GAP = 12;
 
-const overlaps = (a, b) => (
-  a.left < b.right + GAP &&
-  a.right > b.left - GAP &&
-  a.top < b.bottom + GAP &&
-  a.bottom > b.top - GAP
+const overlapsHorizontally = (buttonRect, contentRect) => (
+  buttonRect.right + GAP > contentRect.left && buttonRect.left < contentRect.right + GAP
 );
 
 const titleTextRect = (title) => {
@@ -26,7 +23,13 @@ const usePinnedNav = (pageRef, contentSelector, layoutKey) => {
       return undefined;
     }
 
+    let cancelled = false;
+
     const updateNavLayout = () => {
+      if (cancelled || !page.isConnected) {
+        return;
+      }
+
       const hadCompact = page.classList.contains('compact-nav');
       page.classList.remove('compact-nav');
       page.classList.add('desktop-nav');
@@ -46,7 +49,8 @@ const usePinnedNav = (pageRef, contentSelector, layoutKey) => {
 
       const coversBody = buttons.some((button) => {
         const buttonRect = button.getBoundingClientRect();
-        return overlaps(buttonRect, titleRect) || contentRects.some((rect) => overlaps(buttonRect, rect));
+        return overlapsHorizontally(buttonRect, titleRect)
+          || contentRects.some((rect) => overlapsHorizontally(buttonRect, rect));
       });
 
       setCompactNav(coversBody);
@@ -57,9 +61,14 @@ const usePinnedNav = (pageRef, contentSelector, layoutKey) => {
     updateNavLayout();
     window.addEventListener('resize', updateNavLayout);
     window.addEventListener('orientationchange', updateNavLayout);
-    document.fonts?.ready?.then(updateNavLayout);
+    document.fonts?.ready?.then(() => {
+      if (!cancelled) {
+        updateNavLayout();
+      }
+    });
 
     return () => {
+      cancelled = true;
       window.removeEventListener('resize', updateNavLayout);
       window.removeEventListener('orientationchange', updateNavLayout);
     };

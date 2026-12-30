@@ -67,18 +67,6 @@
   width: min(100%, 405px);
 }
 
-.changes-controls button:nth-child(1) {
-  order: 3;
-}
-
-.changes-controls button:nth-child(2) {
-  order: 1;
-}
-
-.changes-controls button:nth-child(3) {
-  order: 2;
-}
-
 .changes-controls button {
   padding: 10px 8px;
   font-size: 16px;
@@ -191,10 +179,16 @@
     width: auto;
   }
 
-  .changes-controls button:nth-child(1),
-  .changes-controls button:nth-child(2),
+  .changes-controls button:nth-child(1) {
+    order: 2;
+  }
+
+  .changes-controls button:nth-child(2) {
+    order: 3;
+  }
+
   .changes-controls button:nth-child(3) {
-    order: 0;
+    order: 1;
   }
 
   .changes-controls button {
