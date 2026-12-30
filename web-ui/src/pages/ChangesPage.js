@@ -1,7 +1,8 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useLocation, Navigate, useNavigate } from 'react-router-dom';
 import ChangesCell from '../components/ChangesCell';
 import BackButton from '../components/BackButton';
+import usePinnedNav from '../hooks/usePinnedNav';
 import './ChangesPage.css';
 
 const initializePossibleNumbers = (grid) => {
@@ -50,6 +51,8 @@ const isNumberPossible = (row, col, num, grid) => {
 const ChangesPage = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const pageRef = useRef(null);
+  const compactNav = usePinnedNav(pageRef, '.changes-grid, .changes-controls, .changes-info');
 
   const handleBack = () => {
     navigate('/', {
@@ -607,9 +610,9 @@ const ChangesPage = () => {
   const { originalGrid, startingNumbers, solution, metrics } = location.state;
 
   return (
-    <div className="changes-page">
-      <div className="back-buttons">
-        <BackButton onClick={handleBack} text="Back to Home Page" />
+    <div ref={pageRef} className={`changes-page${compactNav ? ' compact-nav' : ' desktop-nav'}`}>
+      <div className="solver-bar">
+        <BackButton onClick={handleBack} text="Back to Solver" />
       </div>
       <h1>Change Walkthrough</h1>
       <div className="changes-grid-container">
@@ -632,9 +635,9 @@ const ChangesPage = () => {
           </div>
           
           <div className="changes-controls">
-            <button onClick={handleNext}>Next</button>
             <button onClick={handlePrevious}>Previous</button>
             <button onClick={handleReset}>Reset</button>
+            <button onClick={handleNext}>Next</button>
           </div>
         </div>
       </div>

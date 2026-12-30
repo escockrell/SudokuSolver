@@ -1,31 +1,17 @@
 .techniques-page {
-  max-width: 1240px;
+  max-width: 800px;
+  width: 100%;
   margin: 0 auto;
-  padding: 84px 20px 48px;
+  padding: 8px 4px 32px;
   box-sizing: border-box;
   color: white;
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
-.techniques-page .portfolio-button {
-  font-family: "Times New Roman", Times, serif;
-}
-
-.techniques-page-nav {
-  position: fixed;
-  top: 72px;
-  left: 20px;
-  z-index: 1000;
-}
-
-.techniques-back-button {
-  font-family: inherit;
-}
-
 .techniques-page h1 {
   margin: 0 0 12px;
   text-align: center;
-  font-weight: 600;
+  font-weight: 700;
   color: white;
 }
 
@@ -38,7 +24,7 @@
 
 .techniques-intro {
   max-width: 720px;
-  margin: 0 auto 28px;
+  margin: 0 auto 20px;
   text-align: center;
   color: rgba(255, 255, 255, 0.92);
 }
@@ -61,7 +47,9 @@ details.technique-lesson > summary {
   list-style: none;
   display: flex;
   align-items: baseline;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  min-height: 44px;
 }
 
 details.technique-level > summary::-webkit-details-marker,
@@ -82,8 +70,8 @@ details.technique-lesson[open] > summary::before {
 }
 
 details.technique-level > summary {
-  padding: 16px 18px;
-  font-size: 1.2rem;
+  padding: 12px 14px;
+  font-size: 1.1rem;
   font-weight: 700;
 }
 
@@ -95,7 +83,7 @@ details.technique-level > summary {
 
 .technique-level-body,
 .technique-lesson-body {
-  padding: 0 18px 18px;
+  padding: 0 12px 14px;
 }
 
 .technique-legend {
@@ -119,14 +107,15 @@ details.technique-lesson > summary {
 
 .technique-frames {
   display: flex;
-  flex-wrap: wrap;
-  gap: 24px;
-  align-items: flex-start;
+  flex-direction: column;
+  gap: 16px;
+  align-items: stretch;
 }
 
 .techniques-page figure {
   margin: 0;
   max-width: 100%;
+  width: 100%;
 }
 
 .techniques-page figcaption {
@@ -136,11 +125,12 @@ details.technique-lesson > summary {
 }
 
 .technique-caption {
-  max-width: 390px;
+  max-width: 100%;
   margin: 10px 0 0;
   font-family: ui-monospace, Consolas, monospace;
   font-size: 0.92rem;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
   padding: 10px;
   border-radius: 4px;
   border: 1px solid rgba(222, 226, 230, 0.2);
@@ -175,6 +165,7 @@ details.technique-lesson > summary {
   background: rgba(248, 249, 250, 0.1);
   color: white;
   cursor: pointer;
+  max-width: 100%;
 }
 
 .technique-example-button:hover {
@@ -187,4 +178,23 @@ details.technique-lesson > summary {
 
 .technique-example-label {
   font-size: 0.95rem;
+}
+
+.techniques-page .solver-bar .portfolio-button,
+.techniques-page .solver-bar .techniques-back-button {
+  font-family: "Times New Roman", Times, serif;
+}
+
+@media (min-width: 768px) {
+  .technique-frames {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 24px;
+    align-items: flex-start;
+  }
+
+  .techniques-page figure {
+    width: auto;
+    max-width: 100%;
+  }
 }

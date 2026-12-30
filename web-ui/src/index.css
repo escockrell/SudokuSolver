@@ -3,15 +3,21 @@ html, body {
   padding: 0;
 }
 
+html {
+  overflow-x: hidden;
+}
+
 body {
   background: linear-gradient(to bottom right, rgb(75, 26, 155), rgb(111, 5, 5));
   background-attachment: fixed;
+  overflow-x: hidden;
   overflow-y: auto;
 }
 
 #root {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .input-page {
@@ -20,4 +26,4 @@ body {
   align-items: center;
   padding: 20px;
   box-sizing: border-box;
-} 
+}

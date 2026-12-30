@@ -3,7 +3,7 @@ import './ControlPanel.css';
 
 const ControlPanel = ({ onReset, onSolve, onViewResults, onViewChanges, isSolved, disabled }) => {
   return (
-    <div className="control-panel">
+    <div className={`control-panel${isSolved ? ' three' : ''}`}>
       <button 
         className={`control-button reset-button ${disabled ? 'disabled' : ''}`}
         onClick={onReset}
@@ -42,4 +42,4 @@ const ControlPanel = ({ onReset, onSolve, onViewResults, onViewChanges, isSolved
   );
 };
 
-export default ControlPanel; 
+export default ControlPanel;

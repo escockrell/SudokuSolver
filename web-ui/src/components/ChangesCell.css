@@ -1,6 +1,4 @@
 .changes-cell {
-  width: 40px;
-  height: 40px;
   background: white;
   display: flex;
   justify-content: center;
@@ -21,7 +19,7 @@
 }
 
 .cell-value {
-  font-size: 20px;
+  font-size: clamp(14px, 4.4vw, 20px);
 }
 
 .possible-numbers {
@@ -30,8 +28,8 @@
   grid-template-rows: repeat(3, 1fr);
   width: 100%;
   height: 100%;
-  font-size: 11px;
-  padding: 2px;
+  font-size: clamp(7px, 2vw, 11px);
+  padding: 1px;
   box-sizing: border-box;
 }
 
@@ -40,9 +38,9 @@
   justify-content: center;
   align-items: center;
   color: #666;
-  font-size: 10px;
+  font-size: clamp(7px, 2vw, 10px);
   line-height: 1;
-  padding: 1px;
+  padding: 0;
 }
 
 .possible-number.hidden {
@@ -52,4 +50,4 @@
 .possible-number.highlighted {
   background-color: #fff7b2;
   font-weight: bold;
-} 
+}

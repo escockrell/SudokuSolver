@@ -1,12 +1,15 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { useLocation, Navigate, useNavigate } from 'react-router-dom';
 import MetricCard from '../components/MetricCard';
 import BackButton from '../components/BackButton';
+import usePinnedNav from '../hooks/usePinnedNav';
 import './ResultsPage.css';
 
 const ResultsPage = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const pageRef = useRef(null);
+  const compactNav = usePinnedNav(pageRef, '.metrics-container, .metric-card');
   
   // Redirect to input page if there's no state
   if (!location.state) {
@@ -37,9 +40,9 @@ const ResultsPage = () => {
   };
 
   return (
-    <div className="results-page">
-      <div className="back-buttons">
-        <BackButton onClick={handleBack} text="Back to Home Page" />
+    <div ref={pageRef} className={`results-page${compactNav ? ' compact-nav' : ' desktop-nav'}`}>
+      <div className="solver-bar">
+        <BackButton onClick={handleBack} text="Back to Solver" />
       </div>
       <h1>Solving Results</h1>
       

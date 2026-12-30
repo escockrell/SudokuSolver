@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import SudokuGrid from '../components/SudokuGrid';
 import ControlPanel from '../components/ControlPanel';
 import PortfolioButton from '../components/PortfolioButton';
+import usePinnedNav from '../hooks/usePinnedNav';
 // import { solvePuzzle } from '../services/SolverService'; // API call
 // import { solvePuzzle } from '../components/Solver'; // original solver logic
 import { solvePuzzle as solvePuzzle_v2 } from '../components/Solver_v2'; // improved solver logic
@@ -20,11 +21,11 @@ const MetricsDisplay = ({ difficulty, solveTime, solved }) => (
     {solved ? (
       <>
         <div className="metric">
-          <span className="metric-label">Difficulty:</span>
+          <span className="metric-label">Difficulty</span>
           <span className="metric-value">{difficulty}</span>
         </div>
         <div className="metric">
-          <span className="metric-label">Solve Time:</span>
+          <span className="metric-label">Solve Time</span>
           <span className="metric-value">{solveTime ? `${solveTime.toFixed(2)} ms` : '-'}</span>
         </div>
       </>
@@ -78,6 +79,14 @@ const InputPage = () => {
 
   const [solutionString, setSolutionString] = useState('');
   const [puzzleStringError, setPuzzleStringError] = useState('');
+  const [copiedField, setCopiedField] = useState(null);
+  const copyPopupTimeoutRef = useRef(null);
+  const pageRef = useRef(null);
+  const compactNav = usePinnedNav(
+    pageRef,
+    '.metrics-display, .sudoku-grid, .control-panel, .string-inputs-container, .error-message',
+    isSolved
+  );
 
   // Store the original puzzle string
   const [originalPuzzleString, setOriginalPuzzleString] = useState(() => {
@@ -338,7 +347,7 @@ const InputPage = () => {
   }, [grid, isSolved]);  // Remove originalPuzzleString from dependencies
 
   const handleStringChange = (e) => {
-    const value = e.target.value;
+    const value = e.target.value.replace(/\s+/g, '');
     setPuzzleStringError('');
     
     // Only allow digits 0-9
@@ -358,13 +367,28 @@ const InputPage = () => {
     setPuzzleString(paddedValue);
   };
 
-  const copyToClipboard = (text) => {
+  const copyToClipboard = (text, field) => {
     navigator.clipboard.writeText(text).then(() => {
-      // You could add a toast notification here if desired
+      setCopiedField(field);
+      if (copyPopupTimeoutRef.current) {
+        clearTimeout(copyPopupTimeoutRef.current);
+      }
+      copyPopupTimeoutRef.current = setTimeout(() => {
+        setCopiedField(null);
+        copyPopupTimeoutRef.current = null;
+      }, 2000);
     }).catch(err => {
       console.error('Failed to copy text: ', err);
     });
   };
+
+  useEffect(() => {
+    return () => {
+      if (copyPopupTimeoutRef.current) {
+        clearTimeout(copyPopupTimeoutRef.current);
+      }
+    };
+  }, []);
 
   // Update solution string when puzzle is solved
   useEffect(() => {
@@ -375,16 +399,65 @@ const InputPage = () => {
     }
   }, [isSolved, solutionData]);
 
+  const preventStringNewline = (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+    }
+  };
+
+  const handleStringPaste = (e) => {
+    if (isSolved || isLoading) {
+      return;
+    }
+
+    e.preventDefault();
+    const pasted = e.clipboardData.getData('text').replace(/\s+/g, '');
+    const field = e.target;
+    const start = field.selectionStart ?? 0;
+    const end = field.selectionEnd ?? 0;
+    const current = originalPuzzleString;
+    const replacingAll = start === 0 && end === current.length;
+    const span = Math.max(end - start, pasted.length);
+    const nextValue = (replacingAll || pasted.length === 81)
+      ? pasted
+      : `${current.slice(0, start)}${pasted.padEnd(span, '0')}${current.slice(start + span)}`.slice(0, 81);
+
+    handleStringChange({
+      target: { value: nextValue }
+    });
+  };
+
+  const handleStringFocus = (e) => {
+    e.target.select();
+  };
+
+  const handlePasteFromClipboard = async () => {
+    if (isSolved || isLoading) {
+      return;
+    }
+
+    try {
+      const pasted = await navigator.clipboard.readText();
+      handleStringChange({
+        target: { value: pasted }
+      });
+    } catch (err) {
+      console.error('Failed to paste text: ', err);
+      setPuzzleStringError('Unable to paste from the clipboard');
+    }
+  };
+
   return (
-    <div className="input-page">
-      <PortfolioButton />
-      <div className="techniques-nav">
+    <div ref={pageRef} className={`input-page${compactNav ? ' compact-nav' : ' desktop-nav'}`}>
+      <div className="solver-nav">
+        <PortfolioButton />
         <button
           type="button"
           className="control-button techniques-nav-button"
           onClick={handleViewTechniques}
         >
-          Solving Techniques
+          <span className="techniques-label-desktop">Solving Techniques</span>
+          <span className="techniques-label-mobile">Techniques</span>
         </button>
       </div>
       <h1>Sudoku Solver</h1>
@@ -397,11 +470,21 @@ const InputPage = () => {
             solved={metrics.solved}
           />
         )}
-        <SudokuGrid 
-          grid={grid}
-          onCellChange={handleCellChange}
-          startingNumbers={startingNumbers}
-          isReadOnly={isSolved || isLoading}
+        <div className="solver-grid-wrap">
+          <SudokuGrid 
+            grid={grid}
+            onCellChange={handleCellChange}
+            startingNumbers={startingNumbers}
+            isReadOnly={isSolved || isLoading}
+          />
+        </div>
+        <ControlPanel 
+          onReset={handleReset}
+          onSolve={handleSolve}
+          onViewResults={handleViewResults}
+          onViewChanges={handleViewChanges}
+          isSolved={isSolved}
+          disabled={isLoading}
         />
         <div className="string-inputs-container">
           <div className="string-input-group">
@@ -411,20 +494,38 @@ const InputPage = () => {
                 type="text"
                 value={originalPuzzleString}
                 onChange={handleStringChange}
+                onKeyDown={preventStringNewline}
+                onPaste={handleStringPaste}
+                onFocus={handleStringFocus}
                 className="puzzle-string-input"
                 placeholder="Enter 81 digits (0-9)"
                 title="Use this value to enter puzzles faster"
                 maxLength={81}
                 readOnly={isSolved}
                 disabled={isLoading}
+                spellCheck={false}
               />
               <button
-                className="copy-button"
-                onClick={() => copyToClipboard(originalPuzzleString)}
-                title="Copy to clipboard"
+                type="button"
+                className="copy-button paste-button"
+                onClick={handlePasteFromClipboard}
+                title="Paste a puzzle from the clipboard"
+                disabled={isSolved || isLoading}
               >
-                Copy
+                Paste
               </button>
+              <div className="copy-button-wrap">
+                <button
+                  className="copy-button"
+                  onClick={() => copyToClipboard(originalPuzzleString, 'starting')}
+                  title="Copy to clipboard"
+                >
+                  Copy
+                </button>
+                {copiedField === 'starting' && (
+                  <div className="copy-success-popup" role="status">Successfully copied</div>
+                )}
+              </div>
             </div>
             {puzzleStringError && (
               <div className="string-input-error">{puzzleStringError}</div>
@@ -441,26 +542,24 @@ const InputPage = () => {
                   className="puzzle-string-input"
                   readOnly
                   title="Use this value to capture the solution of this puzzle"
+                  spellCheck={false}
                 />
-                <button
-                  className="copy-button"
-                  onClick={() => copyToClipboard(solutionString)}
-                  title="Copy to clipboard"
-                >
-                  Copy
-                </button>
+                <div className="copy-button-wrap">
+                  <button
+                    className="copy-button"
+                    onClick={() => copyToClipboard(solutionString, 'solved')}
+                    title="Copy to clipboard"
+                  >
+                    Copy
+                  </button>
+                  {copiedField === 'solved' && (
+                    <div className="copy-success-popup" role="status">Successfully copied</div>
+                  )}
+                </div>
               </div>
             </div>
           )}
         </div>
-        <ControlPanel 
-          onReset={handleReset}
-          onSolve={handleSolve}
-          onViewResults={handleViewResults}
-          onViewChanges={handleViewChanges}
-          isSolved={isSolved}
-          disabled={isLoading}
-        />
       </div>
       {isLoading && <LoadingOverlay />}
     </div>
