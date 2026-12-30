@@ -36,47 +36,6 @@
   justify-content: center;
 }
 
-.input-page.desktop-nav .solver-nav {
-  position: static;
-  width: auto;
-  height: 0;
-  margin: 0;
-  overflow: visible;
-}
-
-.input-page.desktop-nav .solver-nav .portfolio-button {
-  position: fixed;
-  top: 20px;
-  left: 20px;
-  z-index: 1000;
-  flex: 0 0 auto;
-  min-height: 0;
-  width: auto;
-  padding: 10px 20px;
-  font-size: 16px;
-}
-
-.input-page.desktop-nav .solver-nav .techniques-nav-button {
-  position: fixed;
-  top: 72px;
-  left: 20px;
-  z-index: 1000;
-  flex: 0 0 auto;
-  min-height: 0;
-  width: auto;
-  padding: 10px 20px;
-  font-size: 16px;
-}
-
-.input-page.compact-nav .portfolio-label-desktop,
-.input-page.compact-nav .techniques-label-desktop {
-  display: none;
-}
-
-.input-page.compact-nav .portfolio-label-mobile,
-.input-page.compact-nav .techniques-label-mobile {
-  display: inline;
-}
 
 .content {
   position: relative;

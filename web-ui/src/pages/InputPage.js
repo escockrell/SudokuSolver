@@ -1,8 +1,9 @@
-import React, { useState, useEffect, useRef, useLayoutEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import SudokuGrid from '../components/SudokuGrid';
 import ControlPanel from '../components/ControlPanel';
 import PortfolioButton from '../components/PortfolioButton';
+import usePinnedNav from '../hooks/usePinnedNav';
 // import { solvePuzzle } from '../services/SolverService'; // API call
 // import { solvePuzzle } from '../components/Solver'; // original solver logic
 import { solvePuzzle as solvePuzzle_v2 } from '../components/Solver_v2'; // improved solver logic
@@ -80,11 +81,12 @@ const InputPage = () => {
   const [puzzleStringError, setPuzzleStringError] = useState('');
   const [copiedField, setCopiedField] = useState(null);
   const copyPopupTimeoutRef = useRef(null);
-  const [compactNav, setCompactNav] = useState(() => (
-    typeof window !== 'undefined' ? window.innerWidth < 1100 : true
-  ));
-  const titleRef = useRef(null);
-  const gridWrapRef = useRef(null);
+  const pageRef = useRef(null);
+  const compactNav = usePinnedNav(
+    pageRef,
+    '.metrics-display, .sudoku-grid, .control-panel, .string-inputs-container, .error-message',
+    isSolved
+  );
 
   // Store the original puzzle string
   const [originalPuzzleString, setOriginalPuzzleString] = useState(() => {
@@ -388,98 +390,6 @@ const InputPage = () => {
     };
   }, []);
 
-  useLayoutEffect(() => {
-    const measureDesktopButton = (text, tagName) => {
-      const probe = document.createElement(tagName);
-      probe.className = 'control-button portfolio-button';
-      probe.textContent = text;
-      probe.style.position = 'absolute';
-      probe.style.visibility = 'hidden';
-      probe.style.left = '-9999px';
-      probe.style.top = '0';
-      probe.style.padding = '10px 20px';
-      probe.style.fontSize = '16px';
-      probe.style.fontWeight = '700';
-      probe.style.whiteSpace = 'nowrap';
-      probe.style.display = 'inline-flex';
-      document.body.appendChild(probe);
-      const width = probe.getBoundingClientRect().width;
-      const height = probe.getBoundingClientRect().height;
-      document.body.removeChild(probe);
-      return { width, height };
-    };
-
-      const rectsOverlap = (a, b) => (
-        a.left < b.right + 12 && a.right > b.left - 12 && a.top < b.bottom + 12 && a.bottom > b.top - 12
-      );
-
-    const updateNavLayout = () => {
-      const title = titleRef.current;
-      const grid = gridWrapRef.current?.querySelector('.sudoku-grid');
-      if (!title || !grid) {
-        return;
-      }
-
-      const portfolio = measureDesktopButton("← Back to Ethan's Portfolio", 'a');
-      const techniques = measureDesktopButton('Solving Techniques', 'button');
-      const portfolioRect = {
-        left: 20,
-        top: 20,
-        right: 20 + portfolio.width,
-        bottom: 20 + portfolio.height
-      };
-      const techniquesRect = {
-        left: 20,
-        top: 72,
-        right: 20 + techniques.width,
-        bottom: 72 + techniques.height
-      };
-
-      const viewportWidth = window.innerWidth;
-      const titleWidth = title.getBoundingClientRect().width;
-      const desktopGridWidth = Math.min(433, Math.max(0, viewportWidth - 40));
-      const titleHeight = title.getBoundingClientRect().height;
-      const gridHeight = desktopGridWidth;
-      const desktopTitleTop = 40;
-      const desktopGridTop = desktopTitleTop + titleHeight + 12;
-      const titleRect = {
-        left: (viewportWidth - titleWidth) / 2,
-        top: desktopTitleTop,
-        right: (viewportWidth + titleWidth) / 2,
-        bottom: desktopTitleTop + titleHeight
-      };
-      const gridRect = {
-        left: (viewportWidth - desktopGridWidth) / 2,
-        top: desktopGridTop,
-        right: (viewportWidth + desktopGridWidth) / 2,
-        bottom: desktopGridTop + gridHeight
-      };
-
-      const stringWidth = Math.min(
-        Math.max(0, viewportWidth - 40),
-        document.querySelector('.string-inputs-container')?.getBoundingClientRect().width || 0
-      );
-      const desktopStringTop = desktopGridTop + gridHeight + 120;
-      const stringRect = {
-        left: (viewportWidth - stringWidth) / 2,
-        top: desktopStringTop,
-        right: (viewportWidth + stringWidth) / 2,
-        bottom: desktopStringTop + 80
-      };
-
-      const coversBody = [portfolioRect, techniquesRect].some((buttonRect) => (
-        rectsOverlap(buttonRect, titleRect) ||
-        rectsOverlap(buttonRect, gridRect) ||
-        rectsOverlap(buttonRect, stringRect)
-      ));
-      setCompactNav(coversBody);
-    };
-
-    updateNavLayout();
-    window.addEventListener('resize', updateNavLayout);
-    return () => window.removeEventListener('resize', updateNavLayout);
-  }, [isSolved]);
-
   // Update solution string when puzzle is solved
   useEffect(() => {
     if (isSolved && solutionData) {
@@ -538,7 +448,7 @@ const InputPage = () => {
   };
 
   return (
-    <div className={`input-page${compactNav ? ' compact-nav' : ' desktop-nav'}`}>
+    <div ref={pageRef} className={`input-page${compactNav ? ' compact-nav' : ' desktop-nav'}`}>
       <div className="solver-nav">
         <PortfolioButton />
         <button
@@ -550,7 +460,7 @@ const InputPage = () => {
           <span className="techniques-label-mobile">Techniques</span>
         </button>
       </div>
-      <h1 ref={titleRef}>Sudoku Solver</h1>
+      <h1>Sudoku Solver</h1>
       {error && <div className="error-message">{error}</div>}
       <div className={`content ${isLoading ? 'disabled' : ''}`}>
         {isSolved && (
@@ -560,7 +470,7 @@ const InputPage = () => {
             solved={metrics.solved}
           />
         )}
-        <div className="solver-grid-wrap" ref={gridWrapRef}>
+        <div className="solver-grid-wrap">
           <SudokuGrid 
             grid={grid}
             onCellChange={handleCellChange}

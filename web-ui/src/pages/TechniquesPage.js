@@ -1,6 +1,7 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import PortfolioButton from '../components/PortfolioButton';
+import usePinnedNav from '../hooks/usePinnedNav';
 import TechniqueBoard, { TechniqueMiniGrid, level0Frames } from '../components/TechniqueBoard';
 import TECHNIQUE_DESCRIPTIONS, { TECHNIQUE_LEVELS } from '../data/techniqueDescriptions';
 import LESSONS from '../data/techniqueLessons.json';
@@ -19,6 +20,12 @@ const TechniquesPage = () => {
   const location = useLocation();
   const [openState, setOpenState] = useState(() => readOpenState());
   const openStateRef = useRef(openState);
+  const pageRef = useRef(null);
+  const compactNav = usePinnedNav(
+    pageRef,
+    '.techniques-intro, .technique-level',
+    `${openState.levels.join(',')}|${openState.techniques.join(',')}`
+  );
 
   const lessonsByName = useMemo(() => LESSONS, []);
 
@@ -78,7 +85,7 @@ const TechniquesPage = () => {
   };
 
   return (
-    <div className="techniques-page">
+    <div ref={pageRef} className={`techniques-page${compactNav ? ' compact-nav' : ' desktop-nav'}`}>
       <div className="solver-bar">
         <PortfolioButton />
         <button

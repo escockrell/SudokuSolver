@@ -15,16 +15,6 @@
   color: white;
 }
 
-@media (max-width: 899px) {
-  .techniques-page .portfolio-label-desktop {
-    display: none;
-  }
-
-  .techniques-page .portfolio-label-mobile {
-    display: inline;
-  }
-}
-
 .techniques-intro,
 .technique-legend,
 .technique-description,

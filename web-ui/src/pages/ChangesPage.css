@@ -162,18 +162,6 @@
     margin-bottom: 30px;
   }
 
-  .changes-page .solver-bar {
-    width: auto;
-    align-self: flex-start;
-  }
-
-  .changes-page .solver-bar .back-button {
-    flex: 0 0 auto;
-    width: auto;
-    min-height: 0;
-    padding: 10px 20px;
-  }
-
   .changes-grid-container {
     margin-top: 20px;
   }

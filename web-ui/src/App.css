@@ -46,6 +46,47 @@
   white-space: nowrap;
 }
 
+.compact-nav .portfolio-label-desktop,
+.compact-nav .techniques-label-desktop {
+  display: none;
+}
+
+.compact-nav .portfolio-label-mobile,
+.compact-nav .techniques-label-mobile {
+  display: inline;
+}
+
+.desktop-nav .solver-nav,
+.desktop-nav .solver-bar {
+  position: static;
+  width: auto;
+  height: 0;
+  margin: 0;
+  overflow: visible;
+}
+
+.desktop-nav .solver-nav > *,
+.desktop-nav .solver-bar > * {
+  position: fixed;
+  left: 20px;
+  z-index: 1000;
+  flex: 0 0 auto;
+  min-height: 0;
+  width: auto;
+  padding: 10px 20px;
+  font-size: 16px;
+}
+
+.desktop-nav .solver-nav > *:first-child,
+.desktop-nav .solver-bar > *:first-child {
+  top: 20px;
+}
+
+.desktop-nav .solver-nav > *:nth-child(2),
+.desktop-nav .solver-bar > *:nth-child(2) {
+  top: 72px;
+}
+
 .input-page h1,
 .results-page h1,
 .changes-page h1,
